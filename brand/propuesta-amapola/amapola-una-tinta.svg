@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-29.24 -19.88 144.70 144.70">
+<title>IAJobs</title>
+<path d="M56 72 C 60 88 68 102 70 116" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><g transform="translate(56 72) rotate(-20) scale(0.9)">
+<mask id="hueco" maskUnits="userSpaceOnUse" x="-100" y="-120" width="200" height="200"><rect x="-100" y="-120" width="200" height="200" fill="#fff"/><path d="M-50 -42 C -30 -30 30 -30 50 -42 C 46 -16 24 0 0 0 C -24 0 -46 -16 -50 -42 Z" fill="#000" stroke="#000" stroke-width="6" stroke-linejoin="round"/><ellipse cx="0" cy="-43" rx="20" ry="7" fill="#000"/></mask>
+<path d="M-44 -36 C -60 -56 -44 -80 -20 -72 C -12 -86 12 -86 20 -72 C 44 -80 60 -56 44 -36 Z" fill="currentColor" mask="url(#hueco)"/><path d="M-50 -42 C -30 -30 30 -30 50 -42 C 46 -16 24 0 0 0 C -24 0 -46 -16 -50 -42 Z" fill="currentColor"/>
+</g>
+</svg>
