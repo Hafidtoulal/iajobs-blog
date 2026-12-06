@@ -1,0 +1,158 @@
+---
+// Formulario «Quiero algo parecido». Netlify Forms lo detecta en el HTML generado
+// y guarda cada envío: es el registro de demanda que decide cuándo pasar a la fase 3.
+interface Props {
+  origen: string; // p. ej. "proyecto:configurador-3d-sofas" o "servicio:automatizar-facturas"
+  referencia: string; // nombre legible del proyecto o servicio
+  titulo?: string;
+}
+
+const { origen, referencia, titulo = '¿Quieres algo parecido?' } = Astro.props;
+const id = origen.replace(/[^a-z0-9]/gi, '-');
+---
+
+<section class="lead-form" id="quiero-algo-parecido" aria-labelledby={`${id}-titulo`}>
+  <h2 id={`${id}-titulo`}>{titulo}</h2>
+  <p class="intro">
+    Cuéntanos qué necesitas. Revisamos tu solicitud y te ponemos en contacto con quien hizo{" "}<strong>{referencia}</strong>, o con otro creador que encaje. Sin compromiso.
+  </p>
+
+  <form
+    name="quiero-algo-parecido"
+    method="POST"
+    action="/gracias/?tipo=empresa"
+    data-netlify="true"
+    netlify-honeypot="bot-field"
+    data-evento="Quiero algo parecido"
+    data-origen={origen}
+  >
+    <input type="hidden" name="form-name" value="quiero-algo-parecido" />
+    <input type="hidden" name="origen" value={origen} />
+    <input type="hidden" name="referencia" value={referencia} />
+    <p class="visually-hidden">
+      <label>No rellenes esto: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+    </p>
+
+    <div class="row">
+      <label>
+        Tu nombre
+        <input name="nombre" required autocomplete="name" />
+      </label>
+      <label>
+        Empresa
+        <input name="empresa" required autocomplete="organization" />
+      </label>
+    </div>
+    <div class="row">
+      <label>
+        Email
+        <input type="email" name="email" required autocomplete="email" />
+      </label>
+      <label>
+        <span>Teléfono <span class="opt">(opcional)</span></span>
+        <input type="tel" name="telefono" autocomplete="tel" />
+      </label>
+    </div>
+    <label>
+      ¿Qué te gustaría conseguir?
+      <textarea name="necesidad" rows="4" required placeholder="Ej.: recibimos 200 facturas al mes por email y las pasamos a mano a la contabilidad."
+      ></textarea>
+    </label>
+    <div class="row">
+      <label>
+        Presupuesto aproximado
+        <select name="presupuesto">
+          <option value="">Aún no lo sé</option>
+          <option>Menos de 500 €</option>
+          <option>500 – 1.500 €</option>
+          <option>1.500 – 5.000 €</option>
+          <option>Más de 5.000 €</option>
+        </select>
+      </label>
+      <label>
+        ¿Para cuándo?
+        <select name="plazo">
+          <option value="">Sin prisa</option>
+          <option>Este mes</option>
+          <option>En 1 – 3 meses</option>
+          <option>Más adelante</option>
+        </select>
+      </label>
+    </div>
+    <label class="check">
+      <input type="checkbox" name="consentimiento" value="si" required />
+      <span>
+        Acepto la <a href="/privacidad/">política de privacidad</a> y que IAJobs.es comparta mi solicitud con el creador
+        para que pueda contactarme.
+      </span>
+    </label>
+    <button type="submit" class="btn">Quiero algo parecido</button>
+  </form>
+</section>
+
+<style>
+  .lead-form {
+    background: var(--lavender);
+    border-radius: var(--radius);
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+  }
+  .intro {
+    color: var(--ink-soft);
+    max-width: 60ch;
+  }
+  form {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+  .row {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  }
+  label {
+    display: grid;
+    gap: 0.35rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .opt {
+    font-weight: 400;
+    color: var(--muted);
+  }
+  input:not([type='checkbox']),
+  textarea,
+  select {
+    font: inherit;
+    font-weight: 400;
+    padding: 0.7rem 0.85rem;
+    border: 1.5px solid #c5c8dc;
+    border-radius: var(--radius-sm);
+    background: #fff;
+    color: var(--ink);
+    width: 100%;
+  }
+  input:focus,
+  textarea:focus,
+  select:focus {
+    border-color: var(--green);
+    outline: none;
+    box-shadow: 0 0 0 3px rgb(35 75 64 / 0.2);
+  }
+  .check {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    font-weight: 400;
+    font-size: 0.9rem;
+  }
+  .check input {
+    margin-top: 0.3rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--green);
+  }
+  button {
+    justify-self: start;
+  }
+</style>

@@ -1,0 +1,117 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Portada from './Portada.astro';
+
+interface Props {
+  proyecto: CollectionEntry<'proyectos'>;
+}
+
+const { proyecto } = Astro.props;
+const { titulo, categoria, demo } = proyecto.data;
+---
+
+<div class="demo">
+  {
+    demo.incrustar && demo.url ? (
+      // La demo de terceros solo se carga cuando la persona lo pide, y en un iframe aislado.
+      <div class="embed" data-src={demo.url}>
+        {demo.imagen ? <img src={demo.imagen} alt="" /> : <Portada categoria={categoria} titulo={titulo} />}
+        <button type="button" class="btn">▶ Probar la demo aquí</button>
+      </div>
+    ) : demo.video ? (
+      <video controls preload="none" playsinline poster={demo.imagen} aria-label={`Vídeo de la demo: ${titulo}`}>
+        <source src={demo.video} type="video/mp4" />
+      </video>
+    ) : demo.imagen ? (
+      <img src={demo.imagen} alt={`Captura de ${titulo}`} />
+    ) : (
+      <div class="pendiente">
+        <Portada categoria={categoria} titulo={titulo} />
+        <p>Vídeo de la demo en preparación</p>
+      </div>
+    )
+  }
+  {
+    demo.url && (
+      <a class="btn btn-ghost abrir" href={demo.url} target="_blank" rel="noopener nofollow">
+        Abrir la demo en otra pestaña ↗
+      </a>
+    )
+  }
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.embed[data-src]').forEach((el) => {
+    el.querySelector('button')?.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = el.dataset.src!;
+      iframe.title = 'Demo interactiva';
+      iframe.loading = 'lazy';
+      iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-pointer-lock');
+      iframe.setAttribute('allow', 'fullscreen; xr-spatial-tracking');
+      iframe.referrerPolicy = 'no-referrer';
+      el.replaceChildren(iframe);
+    });
+  });
+</script>
+
+<style>
+  .demo {
+    display: grid;
+    gap: 0.9rem;
+  }
+  .demo > video,
+  .demo > img,
+  .embed,
+  .pendiente {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--green-strong);
+    box-shadow: var(--shadow);
+  }
+  .demo > img {
+    object-fit: cover;
+  }
+  .embed {
+    position: relative;
+  }
+  .embed > :global(*:not(button)) {
+    width: 100%;
+    height: 100%;
+  }
+  .embed :global(iframe) {
+    border: 0;
+    background: #fff;
+  }
+  .embed button {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: var(--shadow);
+  }
+  .pendiente {
+    position: relative;
+  }
+  .pendiente :global(.portada) {
+    height: 100%;
+  }
+  .pendiente p {
+    position: absolute;
+    bottom: 0.75rem;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 0.3rem 0.9rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.85);
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .abrir {
+    justify-self: start;
+  }
+</style>

@@ -1,0 +1,55 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { CATEGORIAS, type Categoria } from '../../data/site';
+
+const proyectos = (await getCollection('proyectos')).sort((a, b) => b.data.publicado.valueOf() - a.data.publicado.valueOf());
+---
+
+<Base titulo="Proyectos hechos con IA" descripcion="Todos los proyectos con demo real: webs interactivas y 3D y automatizaciones para pymes hechas con IA.">
+  <section class="section container">
+    <span class="eyebrow">Proyectos</span>
+    <h1>Proyectos hechos con IA</h1>
+    <p class="lead">Cada uno con su demo, cómo se hizo y quién lo hizo. Si ves algo que te sirve, pide algo parecido.</p>
+
+    <nav class="filtros" aria-label="Filtrar por categoría">
+      <a href="/proyectos/" aria-current="page">Todos ({proyectos.length})</a>
+      {
+        (Object.keys(CATEGORIAS) as Categoria[]).map((c) => (
+          <a href={`/categorias/${c}/`}>
+            {CATEGORIAS[c].corto} ({proyectos.filter((p) => p.data.categoria === c).length})
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="grid">
+      {proyectos.map((p) => <ProjectCard proyecto={p} />)}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 2rem 0;
+  }
+  .filtros a {
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .filtros a[aria-current='page'] {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+</style>

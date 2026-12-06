@@ -1,0 +1,240 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { CATEGORIAS, SITE, type Categoria } from '../data/site';
+
+const proyectos = (await getCollection('proyectos')).sort((a, b) => b.data.publicado.valueOf() - a.data.publicado.valueOf());
+const destacados = [...proyectos.filter((p) => p.data.destacado), ...proyectos.filter((p) => !p.data.destacado)].slice(0, 6);
+const servicios = (await getCollection('servicios')).sort((a, b) => a.data.orden - b.data.orden);
+const cuenta = (c: Categoria) => proyectos.filter((p) => p.data.categoria === c).length;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: SITE.nombre,
+  url: SITE.url,
+  description: SITE.descripcion,
+};
+---
+
+<Base>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+  <section class="hero">
+    <div class="container">
+      <span class="eyebrow">Demos reales · Creadores de verdad</span>
+      <h1>Proyectos reales hechos con IA para pymes</h1>
+      <p class="lead">
+        Webs interactivas y automatizaciones que ya funcionan. Mira la demo y, si te sirve, pide algo parecido:
+        te ponemos en contacto con quien lo hizo.
+      </p>
+      <div class="cta">
+        <a class="btn" href="/proyectos/">Ver proyectos</a>
+        <a class="btn btn-ghost" href="/publica/">Soy creador: publicar mi proyecto</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="container cats" aria-label="Categorías">
+    {
+      (Object.keys(CATEGORIAS) as Categoria[]).map((c) => (
+        <a class:list={['cat', c]} href={`/categorias/${c}/`}>
+          <h2>{CATEGORIAS[c].nombre}</h2>
+          <p>{CATEGORIAS[c].descripcion}</p>
+          <span class="count">
+            {cuenta(c)} {cuenta(c) === 1 ? 'proyecto' : 'proyectos'} →
+          </span>
+        </a>
+      ))
+    }
+  </section>
+
+  <section class="section container">
+    <div class="head">
+      <h2>Últimos proyectos</h2>
+      <a href="/proyectos/">Ver todos →</a>
+    </div>
+    <div class="grid">
+      {destacados.map((p) => <ProjectCard proyecto={p} />)}
+    </div>
+  </section>
+
+  <section class="how">
+    <div class="container">
+      <h2>Cómo funciona</h2>
+      <ol class="steps">
+        <li>
+          <span class="n">1</span>
+          <h3>Ves la demo</h3>
+          <p>Cada proyecto enseña cómo funciona de verdad, qué herramientas usa y quién lo hizo.</p>
+        </li>
+        <li>
+          <span class="n">2</span>
+          <h3>Pulsas «Quiero algo parecido»</h3>
+          <p>Nos cuentas qué necesita tu empresa y, si quieres, un presupuesto orientativo.</p>
+        </li>
+        <li>
+          <span class="n">3</span>
+          <h3>Te presentamos al creador</h3>
+          <p>Revisamos la solicitud y te ponemos en contacto con quien mejor puede hacerlo.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section container">
+    <div class="head">
+      <h2>Lo que más se pide</h2>
+      <a href="/servicios/">Todos los servicios →</a>
+    </div>
+    <ul class="services">
+      {
+        servicios.map((s) => (
+          <li>
+            <a href={`/servicios/${s.id}/`}>
+              <strong>{s.data.titulo}</strong>
+              <span>{s.data.descripcion}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="container">
+    <div class="band">
+      <div>
+        <h2>¿Has hecho algo con IA que funciona?</h2>
+        <p>Publica tu proyecto gratis. Si a una empresa le interesa, te la presentamos.</p>
+      </div>
+      <a class="btn btn-light" href="/publica/">Publicar mi proyecto</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding-block: clamp(3.5rem, 9vw, 6.5rem) 2.5rem;
+  }
+  .hero h1 {
+    max-width: 16ch;
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+  .cats {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  }
+  .cat {
+    display: block;
+    padding: 1.75rem;
+    border-radius: var(--radius);
+    color: var(--ink);
+    text-decoration: none;
+    transition: transform 0.15s;
+  }
+  .cat:hover {
+    transform: translateY(-3px);
+  }
+  .cat.webs-interactivas {
+    background: var(--lavender);
+  }
+  .cat.automatizaciones {
+    background: var(--green-soft);
+  }
+  .cat h2 {
+    font-size: 1.5rem;
+  }
+  .cat p {
+    color: var(--ink-soft);
+  }
+  .count {
+    font-weight: 700;
+    color: var(--green);
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .head a {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .how {
+    background: var(--surface);
+    padding-block: clamp(3rem, 7vw, 5rem);
+  }
+  .steps {
+    list-style: none;
+    padding: 0;
+    margin: 2rem 0 0;
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  }
+  .n {
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--green);
+    color: #fff;
+    font-weight: 800;
+    margin-bottom: 0.9rem;
+  }
+  .steps p {
+    color: var(--ink-soft);
+  }
+  .services {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  }
+  .services a {
+    display: grid;
+    gap: 0.35rem;
+    height: 100%;
+    padding: 1.25rem 1.4rem;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .services a:hover {
+    border-color: var(--green);
+  }
+  .services span {
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+  }
+  .band {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: clamp(1.75rem, 5vw, 3rem);
+    border-radius: var(--radius);
+    background: var(--green);
+    color: #fff;
+    margin-bottom: 3rem;
+  }
+  .band p {
+    margin: 0;
+    color: #d8e3de;
+  }
+</style>

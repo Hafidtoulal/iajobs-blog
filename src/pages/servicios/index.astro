@@ -1,0 +1,73 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { CATEGORIAS, type Categoria } from '../../data/site';
+
+const servicios = (await getCollection('servicios')).sort((a, b) => a.data.orden - b.data.orden);
+---
+
+<Base titulo="Servicios con IA para pymes" descripcion="Qué se puede hacer con IA en una pyme: webs interactivas y 3D y automatizaciones, con ejemplos reales y creadores que lo hacen.">
+  <section class="section container">
+    <span class="eyebrow">Servicios</span>
+    <h1>Qué puede hacer la IA por tu empresa</h1>
+    <p class="lead">Cada servicio tiene proyectos reales detrás. Elige el que se parezca a tu problema.</p>
+
+    {
+      (Object.keys(CATEGORIAS) as Categoria[]).map((c) => {
+        const lista = servicios.filter((s) => s.data.categoria === c);
+        return (
+          lista.length > 0 && (
+            <div class="bloque">
+              <h2>{CATEGORIAS[c].nombre}</h2>
+              <ul>
+                {lista.map((s) => (
+                  <li>
+                    <a href={`/servicios/${s.id}/`}>
+                      <strong>{s.data.titulo}</strong>
+                      <span>{s.data.descripcion}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        );
+      })
+    }
+  </section>
+</Base>
+
+<style>
+  .bloque {
+    margin-top: 2.5rem;
+  }
+  .bloque h2 {
+    font-size: 1.35rem;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  }
+  a {
+    display: grid;
+    gap: 0.35rem;
+    height: 100%;
+    padding: 1.25rem 1.4rem;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  a:hover {
+    border-color: var(--green);
+  }
+  span {
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+  }
+</style>

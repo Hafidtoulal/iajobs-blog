@@ -1,0 +1,99 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { CATEGORIAS, type Categoria } from '../../data/site';
+
+export function getStaticPaths() {
+  return (Object.keys(CATEGORIAS) as Categoria[]).map((categoria) => ({ params: { categoria } }));
+}
+
+const categoria = Astro.params.categoria as Categoria;
+const info = CATEGORIAS[categoria];
+const todos = await getCollection('proyectos');
+const proyectos = todos
+  .filter((p) => p.data.categoria === categoria)
+  .sort((a, b) => b.data.publicado.valueOf() - a.data.publicado.valueOf());
+const servicios = (await getCollection('servicios')).filter((s) => s.data.categoria === categoria);
+---
+
+<Base titulo={info.nombre} descripcion={info.descripcion}>
+  <section class="section container">
+    <a class="volver" href="/proyectos/">← Todos los proyectos</a>
+    <h1>{info.nombre}</h1>
+    <p class="lead">{info.descripcion}</p>
+
+    <nav class="filtros" aria-label="Filtrar por categoría">
+      <a href="/proyectos/">Todos ({todos.length})</a>
+      {
+        (Object.keys(CATEGORIAS) as Categoria[]).map((c) => (
+          <a href={`/categorias/${c}/`} aria-current={c === categoria ? 'page' : undefined}>
+            {CATEGORIAS[c].corto} ({todos.filter((p) => p.data.categoria === c).length})
+          </a>
+        ))
+      }
+    </nav>
+
+    {
+      proyectos.length ? (
+        <div class="grid">
+          {proyectos.map((p) => (
+            <ProjectCard proyecto={p} />
+          ))}
+        </div>
+      ) : (
+        <p>Todavía no hay proyectos en esta categoría.</p>
+      )
+    }
+
+    {
+      servicios.length > 0 && (
+        <aside class="rel">
+          <h2>Servicios relacionados</h2>
+          <ul>
+            {servicios.map((s) => (
+              <li>
+                <a href={`/servicios/${s.id}/`}>{s.data.titulo}</a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )
+    }
+  </section>
+</Base>
+
+<style>
+  .volver {
+    display: inline-block;
+    margin-bottom: 1rem;
+    font-weight: 600;
+  }
+  .filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 2rem 0;
+  }
+  .filtros a {
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .filtros a[aria-current='page'] {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+  .rel {
+    margin-top: 3rem;
+  }
+  .rel h2 {
+    font-size: 1.3rem;
+  }
+</style>

@@ -1,0 +1,243 @@
+---
+import { getCollection, getEntries, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Demo from '../../components/Demo.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { CATEGORIAS } from '../../data/site';
+
+export async function getStaticPaths() {
+  const proyectos = await getCollection('proyectos');
+  return proyectos.map((proyecto) => ({ params: { slug: proyecto.id }, props: { proyecto } }));
+}
+
+const { proyecto } = Astro.props;
+const { titulo, resumen, categoria, herramientas, resultado, autor, demo, publicado, ejemplo } = proyecto.data;
+const { Content } = await render(proyecto);
+const servicios = await getEntries(proyecto.data.servicios);
+const relacionados = (await getCollection('proyectos'))
+  .filter((p) => p.id !== proyecto.id && p.data.categoria === categoria)
+  .slice(0, 3);
+const fecha = publicado.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+
+<Base titulo={titulo} descripcion={resumen} imagen={demo.imagen}>
+  <article class="container proyecto">
+    <header class="cabecera">
+      <a class="volver" href={`/categorias/${categoria}/`}>← {CATEGORIAS[categoria].nombre}</a>
+      <div class="tags">
+        <span class:list={['tag', categoria === 'automatizaciones' && 'tag-green']}>{CATEGORIAS[categoria].corto}</span>
+        {ejemplo && <span class="tag tag-sand">Proyecto de ejemplo</span>}
+      </div>
+      <h1>{titulo}</h1>
+      <p class="lead">{resumen}</p>
+    </header>
+
+    {
+      ejemplo && (
+        <p class="aviso" role="note">
+          Este es un proyecto de ejemplo para enseñar cómo se verá la plataforma. Pronto lo sustituiremos por proyectos
+          reales de creadores.
+        </p>
+      )
+    }
+
+    <div class="layout">
+      <div class="principal">
+        <Demo proyecto={proyecto} />
+        <div class="prose">
+          <Content />
+        </div>
+      </div>
+
+      <aside class="lateral">
+        <div class="ficha">
+          {
+            resultado && (
+              <div class="resultado">
+                <span>Resultado</span>
+                <strong>{resultado}</strong>
+              </div>
+            )
+          }
+          <div>
+            <span class="label">Autor</span>
+            <p class="autor">{autor.nombre}</p>
+            {autor.descripcion && <p class="small">{autor.descripcion}</p>}
+            <div class="links">
+              {autor.web && <a href={autor.web} rel="noopener nofollow" target="_blank">Web ↗</a>}
+              {
+                autor.instagram && (
+                  <a href={`https://www.instagram.com/${autor.instagram.replace('@', '')}/`} rel="noopener nofollow" target="_blank">
+                    Instagram ↗
+                  </a>
+                )
+              }
+            </div>
+          </div>
+          {
+            herramientas.length > 0 && (
+              <div>
+                <span class="label">Herramientas</span>
+                <ul class="tools">
+                  {herramientas.map((h) => (
+                    <li class="tag">{h}</li>
+                  ))}
+                </ul>
+              </div>
+            )
+          }
+          <div>
+            <span class="label">Publicado</span>
+            <p class="small"><time datetime={publicado.toISOString()}>{fecha}</time></p>
+          </div>
+          <a class="btn" href="#quiero-algo-parecido">Quiero algo parecido</a>
+        </div>
+      </aside>
+    </div>
+
+    <div class="form-wrap">
+      <LeadForm origen={`proyecto:${proyecto.id}`} referencia={titulo} />
+    </div>
+
+    {
+      servicios.length > 0 && (
+        <section class="extra">
+          <h2>Servicios relacionados</h2>
+          <ul class="srv">
+            {servicios.map((s) => (
+              <li>
+                <a href={`/servicios/${s.id}/`}>{s.data.titulo} →</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      relacionados.length > 0 && (
+        <section class="extra">
+          <h2>Más proyectos parecidos</h2>
+          <div class="grid">
+            {relacionados.map((p) => (
+              <ProjectCard proyecto={p} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </article>
+</Base>
+
+<style>
+  .proyecto {
+    padding-block: 2.5rem 3rem;
+  }
+  .volver {
+    display: inline-block;
+    margin-bottom: 1rem;
+    font-weight: 600;
+  }
+  .tags {
+    display: flex;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+  }
+  .cabecera h1 {
+    max-width: 22ch;
+  }
+  .aviso {
+    background: var(--sand);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem 1.1rem;
+    font-size: 0.95rem;
+  }
+  .layout {
+    display: grid;
+    gap: 2.5rem;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    align-items: start;
+    margin-top: 2rem;
+  }
+  @media (max-width: 900px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+  }
+  .prose {
+    margin-top: 2rem;
+  }
+  .lateral {
+    position: sticky;
+    top: 90px;
+  }
+  .ficha {
+    display: grid;
+    gap: 1.25rem;
+    padding: 1.5rem;
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .resultado {
+    display: grid;
+    gap: 0.2rem;
+    padding: 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--green-soft);
+  }
+  .resultado span,
+  .label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .resultado strong {
+    font-size: 1.2rem;
+    color: var(--green);
+  }
+  .autor {
+    font-weight: 700;
+    margin: 0.2rem 0 0.25rem;
+  }
+  .small {
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+    margin: 0.2rem 0 0;
+  }
+  .links {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+  .tools {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .form-wrap {
+    margin-top: 3rem;
+    scroll-margin-top: 90px;
+  }
+  .form-wrap :global(.lead-form) {
+    scroll-margin-top: 90px;
+  }
+  .extra {
+    margin-top: 3.5rem;
+  }
+  .srv {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    font-weight: 600;
+  }
+</style>

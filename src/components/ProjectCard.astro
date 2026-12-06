@@ -1,0 +1,102 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { CATEGORIAS } from '../data/site';
+import Portada from './Portada.astro';
+
+interface Props {
+  proyecto: CollectionEntry<'proyectos'>;
+}
+
+const { proyecto } = Astro.props;
+const { titulo, resumen, categoria, autor, demo, resultado, ejemplo } = proyecto.data;
+const href = `/proyectos/${proyecto.id}/`;
+---
+
+<article class="card">
+  <a href={href} class="media" tabindex="-1" aria-hidden="true">
+    {
+      demo.imagen ? (
+        <img src={demo.imagen} alt="" loading="lazy" width="640" height="360" />
+      ) : (
+        <Portada categoria={categoria} titulo={titulo} />
+      )
+    }
+  </a>
+  <div class="body">
+    <div class="tags">
+      <span class:list={['tag', categoria === 'automatizaciones' && 'tag-green']}>{CATEGORIAS[categoria].corto}</span>
+      {ejemplo && <span class="tag tag-sand">Ejemplo</span>}
+    </div>
+    <h3><a href={href}>{titulo}</a></h3>
+    <p>{resumen}</p>
+    <div class="meta">
+      <span>Por {autor.nombre}</span>
+      {resultado && <strong>{resultado}</strong>}
+    </div>
+  </div>
+</article>
+
+<style>
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.15s;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+  }
+  .media img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+  .body {
+    padding: 1.25rem 1.4rem 1.4rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .tags {
+    display: flex;
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+  }
+  h3 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  h3 a:hover {
+    text-decoration: underline;
+  }
+  /* Toda la tarjeta clicable sin anidar enlaces */
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .card {
+    position: relative;
+  }
+  p {
+    color: var(--ink-soft);
+    font-size: 0.98rem;
+  }
+  .meta {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .meta > span {
+    white-space: nowrap;
+  }
+  .meta strong {
+    color: var(--green);
+  }
+</style>

@@ -1,0 +1,189 @@
+---
+import Base from '../layouts/Base.astro';
+import { CATEGORIAS, type Categoria } from '../data/site';
+---
+
+<Base titulo="Publica tu proyecto hecho con IA" descripcion="¿Has hecho una web interactiva o una automatización con IA que funciona? Publícala gratis en IAJobs.es y conecta con empresas que quieren algo parecido.">
+  <section class="section narrow">
+    <span class="eyebrow">Para creadores</span>
+    <h1>Publica tu proyecto</h1>
+    <p class="lead">
+      Gratis. Revisamos cada proyecto antes de publicarlo para que todo lo que hay en IAJobs.es funcione de verdad. Si una
+      empresa pide algo parecido, te la presentamos.
+    </p>
+
+    <ul class="requisitos">
+      <li><strong>Demo real:</strong> un enlace que funcione o un vídeo corto (30–90 s) enseñándolo en uso.</li>
+      <li><strong>Hecho por ti:</strong> o por tu equipo, y con permiso del cliente si es un trabajo para un cliente.</li>
+      <li><strong>Útil para una empresa:</strong> que resuelva algo concreto. Si tienes un dato de resultado, mejor.</li>
+    </ul>
+
+    <form
+      name="publica-proyecto"
+      method="POST"
+      action="/gracias/?tipo=creador"
+      data-netlify="true"
+      netlify-honeypot="bot-field"
+      data-evento="Proyecto enviado"
+      data-origen="publica"
+    >
+      <input type="hidden" name="form-name" value="publica-proyecto" />
+      <p class="visually-hidden">
+        <label>No rellenes esto: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+      </p>
+
+      <fieldset>
+        <legend>Sobre ti</legend>
+        <div class="row">
+          <label>Nombre o estudio <input name="nombre" required autocomplete="name" /></label>
+          <label>Email <input type="email" name="email" required autocomplete="email" /></label>
+        </div>
+        <div class="row">
+          <label><span>Web o portfolio <span class="opt">(opcional)</span></span> <input type="url" name="web" placeholder="https://" /></label>
+          <label><span>Instagram <span class="opt">(opcional)</span></span> <input name="instagram" placeholder="@usuario" /></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Sobre el proyecto</legend>
+        <label>Título <input name="titulo" required maxlength="90" placeholder="Ej.: Facturas del email a la contabilidad sin teclear" /></label>
+        <div class="radios" role="radiogroup" aria-label="Categoría">
+          {
+            (Object.keys(CATEGORIAS) as Categoria[]).map((c, i) => (
+              <label class="radio">
+                <input type="radio" name="categoria" value={c} required checked={i === 0} />
+                {CATEGORIAS[c].nombre}
+              </label>
+            ))
+          }
+        </div>
+        <div class="row">
+          <label><span>Enlace a la demo <span class="opt">(si existe)</span></span> <input type="url" name="demo" placeholder="https://" /></label>
+          <label>Enlace al vídeo <input type="url" name="video" required placeholder="Drive, YouTube, reel…" /></label>
+        </div>
+        <label>
+          ¿Qué problema resuelve y cómo funciona?
+          <textarea name="descripcion" rows="6" required placeholder="Para quién es, qué hacía antes la empresa a mano y qué hace ahora el sistema."></textarea>
+        </label>
+        <div class="row">
+          <label>Herramientas usadas <input name="herramientas" placeholder="n8n, Claude, Three.js…" /></label>
+          <label><span>Resultado <span class="opt">(opcional)</span></span> <input name="resultado" placeholder="Ej.: 6 h menos a la semana" /></label>
+        </div>
+      </fieldset>
+
+      <label class="check">
+        <input type="checkbox" name="autoria" value="si" required />
+        <span>Confirmo que el proyecto es mío o de mi equipo y que tengo permiso para enseñarlo.</span>
+      </label>
+      <label class="check">
+        <input type="checkbox" name="consentimiento" value="si" required />
+        <span>
+          Acepto la <a href="/privacidad/">política de privacidad</a> y que, si el proyecto se publica, se muestre mi nombre
+          como autor.
+        </span>
+      </label>
+      <button type="submit" class="btn">Enviar proyecto</button>
+    </form>
+  </section>
+</Base>
+
+<style>
+  .requisitos {
+    background: var(--green-soft);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem 1.25rem 2.5rem;
+    margin: 2rem 0;
+  }
+  .requisitos li {
+    margin-bottom: 0.4rem;
+  }
+  form {
+    display: grid;
+    gap: 1.25rem;
+  }
+  fieldset {
+    display: grid;
+    gap: 1rem;
+    border: 0;
+    padding: 1.5rem;
+    margin: 0;
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  legend {
+    float: left;
+    font-weight: 800;
+    font-size: 1.15rem;
+    margin-bottom: 0.25rem;
+  }
+  .row {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  }
+  label {
+    display: grid;
+    gap: 0.35rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .opt {
+    font-weight: 400;
+    color: var(--muted);
+  }
+  input:not([type='checkbox'], [type='radio']),
+  textarea {
+    font: inherit;
+    font-weight: 400;
+    padding: 0.7rem 0.85rem;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    color: var(--ink);
+    width: 100%;
+  }
+  input:focus,
+  textarea:focus {
+    border-color: var(--green);
+    outline: none;
+    box-shadow: 0 0 0 3px rgb(35 75 64 / 0.2);
+  }
+  .radios {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .radio {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1rem;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .radio:has(input:checked) {
+    border-color: var(--green);
+    background: var(--green-soft);
+  }
+  input[type='radio'],
+  input[type='checkbox'] {
+    accent-color: var(--green);
+  }
+  .check {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    font-weight: 400;
+    font-size: 0.92rem;
+  }
+  .check input {
+    margin-top: 0.3rem;
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  button {
+    justify-self: start;
+  }
+</style>

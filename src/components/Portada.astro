@@ -1,0 +1,60 @@
+---
+// Ilustración de reserva cuando un proyecto aún no tiene imagen ni vídeo.
+import type { Categoria } from '../data/site';
+
+interface Props {
+  categoria: Categoria;
+  titulo: string;
+}
+
+const { categoria, titulo } = Astro.props;
+---
+
+<div class:list={['portada', categoria]} role="img" aria-label={`Ilustración: ${titulo}`}>
+  {
+    categoria === 'webs-interactivas' ? (
+      <svg viewBox="0 0 200 120" aria-hidden="true">
+        <rect x="30" y="14" width="140" height="92" rx="8" fill="#fff" stroke="#234b40" stroke-width="2.5" />
+        <line x1="30" y1="28" x2="170" y2="28" stroke="#234b40" stroke-width="2.5" />
+        <circle cx="40" cy="21" r="2.5" fill="#234b40" />
+        <circle cx="48" cy="21" r="2.5" fill="#234b40" />
+        <g transform="translate(100 68)" fill="none" stroke="#234b40" stroke-width="2.5" stroke-linejoin="round">
+          <path d="M0 -26 L24 -13 L24 13 L0 26 L-24 13 L-24 -13 Z" fill="#d8ebe1" />
+          <path d="M-24 -13 L0 0 L24 -13 M0 0 L0 26" />
+        </g>
+      </svg>
+    ) : (
+      <svg viewBox="0 0 200 120" aria-hidden="true">
+        <g stroke="#234b40" stroke-width="2.5" fill="none">
+          <path d="M52 60 H86 M114 60 H148" />
+          <path d="M80 54 L86 60 L80 66 M142 54 L148 60 L142 66" />
+        </g>
+        <rect x="14" y="40" width="38" height="40" rx="8" fill="#fff" stroke="#234b40" stroke-width="2.5" />
+        <path d="M22 52 H44 M22 60 H44 M22 68 H36" stroke="#234b40" stroke-width="2.5" />
+        <circle cx="100" cy="60" r="16" fill="#efdcac" stroke="#234b40" stroke-width="2.5" />
+        <text x="100" y="65" text-anchor="middle" font-size="13" font-weight="800" fill="#234b40" font-family="system-ui,sans-serif">IA</text>
+        <rect x="148" y="40" width="38" height="40" rx="8" fill="#d8ebe1" stroke="#234b40" stroke-width="2.5" />
+        <path d="M158 61 L165 68 L177 53" stroke="#234b40" stroke-width="3" fill="none" />
+      </svg>
+    )
+  }
+</div>
+
+<style>
+  .portada {
+    aspect-ratio: 16 / 9;
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+  }
+  .webs-interactivas {
+    background: var(--lavender);
+  }
+  .automatizaciones {
+    background: var(--green-soft);
+  }
+  svg {
+    width: min(70%, 320px);
+    height: auto;
+  }
+</style>

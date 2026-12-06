@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base titulo="Gracias" noindex>
+  <section class="section narrow centro">
+    <div class="ok" aria-hidden="true">✓</div>
+    <h1 data-empresa>¡Recibido!</h1>
+    <p class="lead" data-texto>
+      Hemos recibido tu mensaje. Lo revisamos y te escribimos por email en uno o dos días laborables.
+    </p>
+    <div class="cta">
+      <a class="btn" href="/proyectos/">Seguir viendo proyectos</a>
+      <a class="btn btn-ghost" href="/">Ir al inicio</a>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const tipo = new URLSearchParams(location.search).get('tipo');
+  const texto = document.querySelector('[data-texto]');
+  if (texto && tipo === 'empresa') {
+    texto.textContent =
+      'Hemos recibido tu solicitud. La revisamos y, en uno o dos días laborables, te ponemos en contacto con el creador que mejor encaje.';
+  } else if (texto && tipo === 'creador') {
+    texto.textContent =
+      'Hemos recibido tu proyecto. Lo revisamos y te escribimos por email antes de publicarlo, por si falta algo.';
+  }
+</script>
+
+<style>
+  .centro {
+    text-align: center;
+  }
+  .centro .lead {
+    margin-inline: auto;
+  }
+  .ok {
+    display: inline-grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    background: var(--green);
+    color: #fff;
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 1.25rem;
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+</style>
