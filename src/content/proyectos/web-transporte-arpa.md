@@ -33,7 +33,9 @@ El sonido viene desactivado y se enciende con un botón, para no molestar a nadi
 
 ## Dónde se usó la IA
 
-- **Código:** la web se programó con ayuda de IA, incluido el dibujo del arpa en 3D, la vibración de las cuerdas y el sonido.
+- **Código:** la web se programó con ayuda de IA, incluida la animación en 3D y la vibración de las cuerdas.
+- **El dibujo del arpa:** el trazo del arpa que se dibuja con luz se creó con ayuda de IA a partir del logo.
+- **El sonido:** las notas que suenan al tocar las cuerdas se crearon con ayuda de IA.
 - **Textos y diseño:** la idea del arpa, la estructura de la página y los textos se trabajaron con IA.
 
 ## Qué hace falta para algo parecido
