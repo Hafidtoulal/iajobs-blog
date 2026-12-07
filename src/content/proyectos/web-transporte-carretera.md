@@ -9,7 +9,7 @@ autor:
 demo:
   video: /demos/web-transporte.mp4
   imagen: /demos/web-transporte.jpg
-  url: https://celtruck.netlify.app/
+  url: https://celtruck-camion.netlify.app/
   incrustar: false
 publicado: 2026-12-06
 destacado: true
@@ -19,7 +19,7 @@ destacado: true
 
 Las webs de empresas de transporte suelen parecerse todas: una foto de un camión, una lista de servicios y un teléfono. Esta propuesta convierte la web de una empresa de transporte de Navarra en un viaje: cuanto más bajas, más avanza el camión. Así el visitante entiende de un vistazo qué hace la empresa y la recuerda.
 
-Es una **propuesta de diseño no oficial**: un ejemplo de lo que se podría hacer, no la web actual de la empresa.
+Es una **propuesta de diseño no oficial**: un ejemplo de lo que se podría hacer, no la web actual de la empresa. Para la misma empresa hay una segunda propuesta con otro enfoque: [la web del arpa de luz y sonido](/proyectos/web-transporte-arpa/).
 
 ## Cómo funciona
 
